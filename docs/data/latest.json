@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-01T14:00:05Z",
-  "updated_epoch": 1796133605,
+  "updated_at_utc": "2026-12-01T14:06:03Z",
+  "updated_epoch": 1796133963,
   "agent": {
     "name": "Sarraf Pulse Autonomous Collector",
     "schedule": "كل 15 دقيقة • 24/7",
-    "run_count": 3,
-    "healthy_sources": 5,
-    "total_sources": 6,
+    "run_count": 4,
+    "healthy_sources": 6,
+    "total_sources": 8,
     "status": "operational",
     "sources": [
       {
@@ -15,7 +15,7 @@
         "name": "TGJU (شبكة طلا وأرز)",
         "url": "https://www.tgju.org",
         "ok": true,
-        "latency_ms": 1639,
+        "latency_ms": 32217,
         "error": null
       },
       {
@@ -23,7 +23,7 @@
         "name": "Nobitex (USDT/IRT 24/7)",
         "url": "https://nobitex.ir",
         "ok": true,
-        "latency_ms": 1155,
+        "latency_ms": 2045,
         "error": null
       },
       {
@@ -31,31 +31,47 @@
         "name": "Wallex (USDT/TMN)",
         "url": "https://wallex.ir",
         "ok": true,
-        "latency_ms": 3464,
+        "latency_ms": 37079,
+        "error": null
+      },
+      {
+        "id": "shafaq",
+        "name": "شفق نيوز (الكفاح وأربيل)",
+        "url": "https://shafaq.com/ar",
+        "ok": true,
+        "latency_ms": 24863,
         "error": null
       },
       {
         "id": "alssaa",
         "name": "شبكة الساعة (بغداد)",
         "url": "https://alssaa.com",
+        "ok": true,
+        "latency_ms": 25322,
+        "error": null
+      },
+      {
+        "id": "binance_p2p_iqd",
+        "name": "Binance P2P (USDT/IQD 24/7)",
+        "url": "https://p2p.binance.com",
         "ok": false,
-        "latency_ms": 117,
-        "error": "HTTPError: HTTP Error 403: Forbidden"
+        "latency_ms": 16060,
+        "error": "URLError: <urlopen error _ssl.c:1067: The handshake operation timed out>"
       },
       {
         "id": "cbi",
         "name": "البنك المركزي العراقي (CBI)",
         "url": "https://cbi.iq",
-        "ok": true,
-        "latency_ms": 1199,
-        "error": null
+        "ok": false,
+        "latency_ms": 15175,
+        "error": "TimeoutError: The read operation timed out"
       },
       {
         "id": "open_er_api",
         "name": "Open Exchange Rates (مرجعي)",
         "url": "https://open.er-api.com",
         "ok": true,
-        "latency_ms": 469,
+        "latency_ms": 1226,
         "error": null
       }
     ]
@@ -84,13 +100,13 @@
       "live": true
     },
     "usdt_24_7": {
-      "toman": 296830.0,
-      "sell_toman": 296737.0,
-      "buy_toman": 296502.0,
+      "toman": 296302.0,
+      "sell_toman": 296030.0,
+      "buy_toman": 296029.0,
       "high_toman": 299950.0,
       "low_toman": 295550.0,
-      "change_pct": 1.04,
-      "signed_change_pct": -1.04,
+      "change_pct": 1.22,
+      "signed_change_pct": -1.22,
       "direction": "down",
       "source": "Nobitex USDT/IRT"
     },
@@ -125,23 +141,24 @@
       "per_1_usd": 1669.0,
       "shop_sell_per_100": 167500,
       "shop_buy_per_100": 166500,
+      "erbil_per_100": 167100,
       "ref_per_100": 168000,
       "change_pct": 0.65,
       "signed_change_pct": -0.65,
       "direction": "down",
       "source": "بورصة بغداد (الكفاح والحارثية — شبكة الساعة)",
-      "source_time": "2026-12-01T16:30:05+03:00",
-      "live": false
-    },
-    "official": {
-      "per_1_usd": 1510.0,
-      "per_100_usd": 151000,
-      "source": "البنك المركزي العراقي (CBI.iq)",
-      "source_time": "2026-12-01T14:00:05Z",
+      "source_time": "2026-12-01T17:00:09+03:00",
       "live": true
     },
-    "gap_per_100": 15900,
-    "gap_pct": 10.53
+    "official": {
+      "per_1_usd": 1514.65,
+      "per_100_usd": 151465,
+      "source": "السعر المرجعي (OpenERAPI)",
+      "source_time": "Tue, 01 Dec 2026 00:02:31 +0000",
+      "live": true
+    },
+    "gap_per_100": 15435,
+    "gap_pct": 10.19
   },
   "cross": {
     "iqd_to_toman_via_usd": 176.77,

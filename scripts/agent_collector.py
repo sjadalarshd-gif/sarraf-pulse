@@ -7,6 +7,7 @@ rates with multi-source fallbacks, validation, cross-rate arbitrage math, and hi
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -239,6 +240,134 @@ def collect_wallex() -> tuple[dict[str, Any], dict[str, Any]]:
         return {}, status
 
 
+def collect_shafaq() -> tuple[dict[str, Any], dict[str, Any]]:
+    """Collect live Baghdad (Al-Kifah & Al-Harithiya), local shops, and Erbil USD/IQD rates from Shafaq News."""
+    home_url = "https://shafaq.com/ar"
+    body, ms1, err = http_get(home_url, timeout=12)
+    status = {"id": "shafaq", "name": "شفق نيوز (الكفاح وأربيل)", "url": "https://shafaq.com/ar", "ok": False, "latency_ms": ms1, "error": err}
+    if not body:
+        return {}, status
+    try:
+        links = re.findall(r'href="([^"]*(?:دولار|الدولار|%D8%AF%D9%88%D9%84%D8%A7%D8%B1)[^"]*)"', body)
+        # Prefer economy / Baghdad-Erbil exchange rate articles
+        econ_links = []
+        for l in dict.fromkeys(links):
+            u = l if l.startswith("http") else "https://shafaq.com" + l
+            dec = urllib.parse.unquote(u)
+            if any(k in dec for k in ["بغداد", "اربيل", "أربيل", "الكفاح", "الصرف", "اقتص"]):
+                econ_links.append(u)
+        if not econ_links:
+            status["error"] = "No recent Baghdad/Erbil dollar article found"
+            return {}, status
+
+        for candidate in econ_links[:3]:
+            parts = urllib.parse.urlsplit(candidate)
+            safe_u = urllib.parse.urlunsplit(
+                (parts.scheme, parts.netloc, urllib.parse.quote(urllib.parse.unquote(parts.path)), parts.query, "")
+            )
+            art, ms2, err2 = http_get(safe_u, timeout=12)
+            status["latency_ms"] = ms1 + ms2
+            if not art:
+                continue
+            text = html.unescape(art)
+            clean = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", text, flags=re.S)
+            clean = re.sub(r"\s+", " ", clean)
+            trans = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+            clean = clean.translate(trans)
+
+            # Parse Baghdad Al-Kifah & Al-Harithiya rate
+            m_kifah = re.search(
+                r"(?:الكفاح|الحارثية).{0,140}?(1[345678][0-9][,\.]?[0-9]{3})",
+                clean,
+            )
+            if not m_kifah:
+                continue
+            kifah_100 = int(m_kifah.group(1).replace(",", "").replace(".", ""))
+            if not (120000 <= kifah_100 <= 350000):
+                continue
+
+            # Optional previous reference rate
+            m_ref = re.search(
+                r"(?:بعد أن سجلت|صباح اليوم|أمس|امس).{0,45}?(1[345678][0-9][,\.]?[0-9]{3})",
+                clean[m_kifah.start() : m_kifah.start() + 300],
+            )
+            ref_100 = int(m_ref.group(1).replace(",", "").replace(".", "")) if m_ref else kifah_100
+
+            # Optional Baghdad local shops sell & buy
+            m_sell = re.search(r"سعر البيع\s*(1[345678][0-9][,\.]?[0-9]{3})", clean[m_kifah.start() : m_kifah.start() + 500])
+            m_buy = re.search(r"سعر الشراء\s*(1[345678][0-9][,\.]?[0-9]{3})", clean[m_kifah.start() : m_kifah.start() + 550])
+            shop_sell = int(m_sell.group(1).replace(",", "").replace(".", "")) if m_sell else round((kifah_100 + 500) / 250) * 250
+            shop_buy = int(m_buy.group(1).replace(",", "").replace(".", "")) if m_buy else round((kifah_100 - 500) / 250) * 250
+
+            # Optional Erbil rate
+            erbil_sell = None
+            m_erbil = re.search(r"(?:أربيل|اربيل).{0,120}?(1[345678][0-9][,\.]?[0-9]{3})", clean[m_kifah.start() : m_kifah.start() + 800])
+            if m_erbil:
+                erbil_sell = int(m_erbil.group(1).replace(",", "").replace(".", ""))
+
+            pct = round(((kifah_100 - ref_100) / ref_100) * 100, 2) if ref_100 else 0.0
+            direction = "up" if pct > 0 else ("down" if pct < 0 else "flat")
+
+            status["ok"] = True
+            status["error"] = None
+            return {
+                "per_100_usd": kifah_100,
+                "per_1_usd": round(kifah_100 / 100, 2),
+                "shop_sell_per_100": shop_sell,
+                "shop_buy_per_100": shop_buy,
+                "erbil_per_100": erbil_sell,
+                "ref_per_100": ref_100,
+                "change_pct": abs(pct),
+                "signed_change_pct": pct,
+                "direction": direction,
+                "article_url": urllib.parse.unquote(candidate),
+            }, status
+
+        status["error"] = "Could not extract Al-Kifah rate from latest articles"
+        return {}, status
+    except Exception as exc:
+        status["error"] = f"ParseError: {exc}"
+        return {}, status
+
+
+def collect_binance_p2p_iqd() -> tuple[dict[str, Any], dict[str, Any]]:
+    """Collect 24/7 live USDT/IQD P2P market median from Binance (continuous Iraqi market proxy)."""
+    url = "https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search"
+    status = {"id": "binance_p2p_iqd", "name": "Binance P2P (USDT/IQD 24/7)", "url": "https://p2p.binance.com", "ok": False, "latency_ms": 0, "error": None}
+    t0 = time.monotonic()
+    try:
+        out: dict[str, float] = {}
+        for side, key in (("BUY", "buy_per_1"), ("SELL", "sell_per_1")):
+            payload = json.dumps({"fiat": "IQD", "page": 1, "rows": 8, "tradeType": side, "asset": "USDT"}).encode()
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json", "User-Agent": HEADERS["User-Agent"]},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=10, context=SSL_CTX) as r:
+                data = json.loads(r.read().decode("utf-8", errors="ignore"))
+                prices = sorted(float(x["adv"]["price"]) for x in data.get("data", []) if x.get("adv", {}).get("price"))
+                if prices:
+                    out[key] = round(prices[len(prices) // 2], 2)
+        status["latency_ms"] = int((time.monotonic() - t0) * 1000)
+        if out:
+            mid = round(sum(out.values()) / len(out), 2)
+            status["ok"] = True
+            return {
+                "per_1_usd": mid,
+                "per_100_usd": round(mid * 100),
+                "buy_per_100": round(out.get("buy_per_1", mid) * 100),
+                "sell_per_100": round(out.get("sell_per_1", mid) * 100),
+            }, status
+        status["error"] = "Empty P2P book"
+        return {}, status
+    except Exception as exc:
+        status["latency_ms"] = int((time.monotonic() - t0) * 1000)
+        status["error"] = f"{type(exc).__name__}: {exc}"
+        return {}, status
+
+
 def collect_alssaa() -> tuple[dict[str, Any], dict[str, Any]]:
     url = "https://alssaa.com/"
     body, ms, err = http_get(url, timeout=14)
@@ -359,10 +488,12 @@ def collect_all() -> dict[str, Any]:
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     prev = load_previous()
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         f_tgju = pool.submit(collect_tgju)
         f_nobitex = pool.submit(collect_nobitex)
         f_wallex = pool.submit(collect_wallex)
+        f_shafaq = pool.submit(collect_shafaq)
+        f_binance_iqd = pool.submit(collect_binance_p2p_iqd)
         f_alssaa = pool.submit(collect_alssaa)
         f_cbi = pool.submit(collect_cbi)
         f_er = pool.submit(collect_open_er_api)
@@ -370,11 +501,15 @@ def collect_all() -> dict[str, Any]:
         tgju_data, tgju_st = f_tgju.result()
         nobitex_data, nobitex_st = f_nobitex.result()
         wallex_data, wallex_st = f_wallex.result()
+        shafaq_data, shafaq_st = f_shafaq.result()
+        binance_iqd_data, binance_iqd_st = f_binance_iqd.result()
         alssaa_data, alssaa_st = f_alssaa.result()
         cbi_data, cbi_st = f_cbi.result()
         er_data, er_st = f_er.result()
 
-    sources = [tgju_st, nobitex_st, wallex_st, alssaa_st, cbi_st, er_st]
+    sources = [tgju_st, nobitex_st, wallex_st, shafaq_st, binance_iqd_st, cbi_st, er_st]
+    if alssaa_st["ok"]:
+        sources.insert(4, alssaa_st)
 
     # --- 1. IRANIAN TOMAN (Street / Free Market) ---
     prev_iran = prev.get("iran", {})
@@ -477,14 +612,45 @@ def collect_all() -> dict[str, Any]:
         iraq_street = {
             "per_100_usd": p100,
             "per_1_usd": st_iq["per_1_usd"],
-            "shop_sell_per_100": round((p100 + 500) / 250) * 250,
-            "shop_buy_per_100": round((p100 - 500) / 250) * 250,
+            "shop_sell_per_100": shafaq_data.get("shop_sell_per_100", round((p100 + 500) / 250) * 250),
+            "shop_buy_per_100": shafaq_data.get("shop_buy_per_100", round((p100 - 500) / 250) * 250),
+            "erbil_per_100": shafaq_data.get("erbil_per_100"),
             "ref_per_100": st_iq["ref_per_100"],
             "change_pct": st_iq["change_pct"],
             "signed_change_pct": st_iq["signed_change_pct"],
             "direction": st_iq["direction"],
             "source": "بورصة بغداد (الكفاح والحارثية — شبكة الساعة)",
             "source_time": st_iq["fetched_at"],
+            "live": True,
+        }
+    elif shafaq_data:
+        iraq_street = {
+            "per_100_usd": shafaq_data["per_100_usd"],
+            "per_1_usd": shafaq_data["per_1_usd"],
+            "shop_sell_per_100": shafaq_data["shop_sell_per_100"],
+            "shop_buy_per_100": shafaq_data["shop_buy_per_100"],
+            "erbil_per_100": shafaq_data.get("erbil_per_100"),
+            "ref_per_100": shafaq_data["ref_per_100"],
+            "change_pct": shafaq_data["change_pct"],
+            "signed_change_pct": shafaq_data["signed_change_pct"],
+            "direction": shafaq_data["direction"],
+            "source": "بورصة بغداد (الكفاح والحارثية — شفق نيوز)",
+            "source_time": now_iso,
+            "live": True,
+        }
+    elif binance_iqd_data:
+        p100 = binance_iqd_data["per_100_usd"]
+        iraq_street = {
+            "per_100_usd": p100,
+            "per_1_usd": binance_iqd_data["per_1_usd"],
+            "shop_sell_per_100": binance_iqd_data["buy_per_100"],
+            "shop_buy_per_100": binance_iqd_data["sell_per_100"],
+            "ref_per_100": prev_iraq_street.get("per_100_usd", p100),
+            "change_pct": 0.0,
+            "signed_change_pct": 0.0,
+            "direction": "flat",
+            "source": "Binance P2P USDT/IQD (سوق 24/7)",
+            "source_time": now_iso,
             "live": True,
         }
     else:
