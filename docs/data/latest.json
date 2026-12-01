@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "updated_at_utc": "2026-12-01T13:58:46Z",
+  "updated_epoch": 1796133526,
+  "agent": {
+    "name": "Sarraf Pulse Autonomous Collector",
+    "schedule": "كل 15 دقيقة • 24/7",
+    "run_count": 2,
+    "healthy_sources": 6,
+    "total_sources": 6,
+    "status": "operational",
+    "sources": [
+      {
+        "id": "tgju",
+        "name": "TGJU (شبكة طلا وأرز)",
+        "url": "https://www.tgju.org",
+        "ok": true,
+        "latency_ms": 3507,
+        "error": null
+      },
+      {
+        "id": "nobitex",
+        "name": "Nobitex (USDT/IRT 24/7)",
+        "url": "https://nobitex.ir",
+        "ok": true,
+        "latency_ms": 1864,
+        "error": null
+      },
+      {
+        "id": "wallex",
+        "name": "Wallex (USDT/TMN)",
+        "url": "https://wallex.ir",
+        "ok": true,
+        "latency_ms": 6896,
+        "error": null
+      },
+      {
+        "id": "alssaa",
+        "name": "شبكة الساعة (بغداد)",
+        "url": "https://alssaa.com",
+        "ok": true,
+        "latency_ms": 3386,
+        "error": null
+      },
+      {
+        "id": "cbi",
+        "name": "البنك المركزي العراقي (CBI)",
+        "url": "https://cbi.iq",
+        "ok": true,
+        "latency_ms": 6141,
+        "error": null
+      },
+      {
+        "id": "open_er_api",
+        "name": "Open Exchange Rates (مرجعي)",
+        "url": "https://open.er-api.com",
+        "ok": true,
+        "latency_ms": 1170,
+        "error": null
+      }
+    ]
+  },
+  "iran": {
+    "street": {
+      "toman": 295021.0,
+      "rial": 2950210.0,
+      "high_toman": 295021.0,
+      "low_toman": 295000.0,
+      "change_pct": 0.01,
+      "direction": "up",
+      "source": "TGJU (السوق الحر — طهران)",
+      "source_time": "۱۲:۵۰:۳۴",
+      "live": true
+    },
+    "bourse": {
+      "toman": 198000.0,
+      "rial": 1980000.0,
+      "transfer_sell_toman": 197146.3,
+      "transfer_buy_toman": 195372.0,
+      "change_pct": 0.0,
+      "direction": "flat",
+      "source": "مركز مبادلة العملات الإيراني (ICE / البورصة)",
+      "source_time": "۱۵:۱۹:۰۵",
+      "live": true
+    },
+    "usdt_24_7": {
+      "toman": 296756.0,
+      "sell_toman": 296756.0,
+      "buy_toman": 296749.0,
+      "high_toman": 299950.0,
+      "low_toman": 295550.0,
+      "change_pct": 1.06,
+      "signed_change_pct": -1.06,
+      "direction": "down",
+      "source": "Nobitex USDT/IRT"
+    },
+    "tehran_exchanges": [
+      {
+        "name": "صرافی صبا",
+        "toman": 293200.0,
+        "source_time": "۰۰:۰۵:۰۸"
+      },
+      {
+        "name": "صرافی آلتین",
+        "toman": 295000.0,
+        "source_time": "۰۰:۰۴:۴۱"
+      },
+      {
+        "name": "صرافی مجتهدی",
+        "toman": 293000.0,
+        "source_time": "۰۰:۰۴:۵۹"
+      },
+      {
+        "name": "صرافی ملل",
+        "toman": 295000.0,
+        "source_time": "۹ آذر"
+      }
+    ],
+    "gap_toman": 97021.0,
+    "gap_pct": 49.0
+  },
+  "iraq": {
+    "street": {
+      "per_100_usd": 166900,
+      "per_1_usd": 1669.0,
+      "shop_sell_per_100": 167500,
+      "shop_buy_per_100": 166500,
+      "ref_per_100": 168000,
+      "change_pct": 0.65,
+      "signed_change_pct": -0.65,
+      "direction": "down",
+      "source": "بورصة بغداد (الكفاح والحارثية — شبكة الساعة)",
+      "source_time": "2026-12-01T16:30:05+03:00",
+      "live": true
+    },
+    "official": {
+      "per_1_usd": 1510.0,
+      "per_100_usd": 151000,
+      "source": "البنك المركزي العراقي (CBI.iq)",
+      "source_time": "2026-12-01T13:58:46Z",
+      "live": true
+    },
+    "gap_per_100": 15900,
+    "gap_pct": 10.53
+  },
+  "cross": {
+    "iqd_to_toman_via_usd": 176.77,
+    "direct_market_iqd_to_toman": 189.4,
+    "per_100k_iqd_via_usd_toman": 17677000,
+    "per_100k_iqd_direct_toman": 18940000,
+    "arbitrage_pct": 7.14
+  },
+  "indicators": {
+    "gold_oz_usd": {
+      "price": 3676.0,
+      "direction": "up",
+      "change_pct": 0.26
+    },
+    "brent_usd": {
+      "price": 89.18,
+      "direction": "up",
+      "change_pct": 1.39
+    }
+  }
+}

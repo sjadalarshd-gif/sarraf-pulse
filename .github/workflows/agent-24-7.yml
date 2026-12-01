@@ -1,0 +1,45 @@
+name: Sarraf Pulse 24/7 Collector Agent
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sarraf-pulse-collector
+  cancel-in-progress: false
+
+jobs:
+  collect-rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run 24/7 Exchange Rate Collector Agent
+        run: python3 scripts/agent_collector.py
+
+      - name: Commit and publish live rates
+        run: |
+          git config user.name "Sarraf Pulse Agent [bot]"
+          git config user.email "sarraf-agent[bot]@users.noreply.github.com"
+          git add docs/data/latest.json docs/data/history.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          TS=$(date -u +"%Y-%m-%d %H:%M UTC")
+          git commit -m "chore(rates): live 24/7 update (${TS})"
+          git pull --rebase origin main || true
+          git push origin main

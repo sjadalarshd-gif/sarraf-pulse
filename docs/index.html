@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>نبض الصرف — مرصد التومان الإيراني والدينار العراقي 24/7</title>
+  <meta name="description" content="لوحة حيّة 24/7 لمتابعة سعر صرف التومان الإيراني في الشارع والبورصة وسعر صرف الدينار العراقي في السوق الموازي والبنك المركزي الرسمي مع حاسبة تحويل ذكية." />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:title" content="نبض الصرف — مرصد التومان والدينار العراقي 24/7" />
+  <meta property="og:description" content="تحديث تلقائي كل 15 دقيقة على مدار الساعة لأسعار الشارع والبورصة والرسمي في إيران والعراق." />
+  <meta property="og:type" content="website" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%2310b981'/><stop offset='100%25' stop-color='%23f59e0b'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='%230b1220'/><path d='M14 40 L26 26 L36 34 L50 18' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='50' cy='18' r='4.5' fill='%23f59e0b'/></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Mesh -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-emerald"></div>
+    <div class="ambient-orb orb-amber"></div>
+    <div class="ambient-orb orb-cyan"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Top Utility Ticker Bar -->
+  <div class="top-ticker">
+    <div class="container ticker-inner">
+      <div class="ticker-group">
+        <span class="agent-pill" id="agent-status-pill" title="حالة الوكيل الآلي">
+          <span class="pulse-dot"></span>
+          <span id="agent-status-text">الوكيل الذكي يعمل 24/7</span>
+        </span>
+        <span class="ticker-sep"></span>
+        <span class="ticker-item">
+          <span class="muted">آخر تحديث:</span>
+          <strong id="last-updated-rel" class="mono">—</strong>
+        </span>
+      </div>
+
+      <div class="ticker-group ticker-markets">
+        <span class="ticker-item" title="توقيت بغداد">
+          <span class="flag-dot flag-iq"></span>
+          <span class="muted">بغداد</span>
+          <strong id="clock-baghdad" class="mono">--:--</strong>
+        </span>
+        <span class="ticker-sep"></span>
+        <span class="ticker-item" title="توقيت طهران">
+          <span class="flag-dot flag-ir"></span>
+          <span class="muted">طهران</span>
+          <strong id="clock-tehran" class="mono">--:--</strong>
+        </span>
+        <span class="ticker-sep hide-sm"></span>
+        <span class="ticker-item hide-sm" id="gold-ticker" title="أونصة الذهب عالمياً">
+          <span class="muted">الذهب</span>
+          <strong class="mono" id="gold-price">—</strong>
+        </span>
+        <span class="ticker-sep hide-sm"></span>
+        <span class="ticker-item hide-sm" id="brent-ticker" title="نفط برنت">
+          <span class="muted">برنت</span>
+          <strong class="mono" id="brent-price">—</strong>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="main-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#brandBg)" />
+            <path d="M8 23.5L14.5 15.5L20 20L28 11" stroke="url(#brandStroke)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="28" cy="11" r="2.8" fill="#fbbf24" />
+            <defs>
+              <linearGradient id="brandBg" x1="0" y1="0" x2="36" y2="36">
+                <stop stop-color="#111c33" />
+                <stop offset="1" stop-color="#0a1020" />
+              </linearGradient>
+              <linearGradient id="brandStroke" x1="8" y1="24" x2="28" y2="11">
+                <stop stop-color="#10b981" />
+                <stop offset="1" stop-color="#fbbf24" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">نبض الصرف <span class="brand-en">SARRAF PULSE</span></h1>
+          <p class="brand-sub">مرصد حيّ للتومان الإيراني والدينار العراقي — الشارع والبورصة والرسمي</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Unit Switcher ($1 vs $100) -->
+        <div class="segmented" role="group" aria-label="وحدة العرض">
+          <button type="button" class="seg-btn active" data-unit="native" title="العرف المحلي: 1$ للتومان و 100$ للدينار">العرف المحلي</button>
+          <button type="button" class="seg-btn" data-unit="1" title="عرض الكل مقابل 1 دولار">$1</button>
+          <button type="button" class="seg-btn" data-unit="100" title="عرض الكل مقابل 100 دولار">$100</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="refresh-btn" title="تحديث البيانات الآن" aria-label="تحديث البيانات">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle" title="تبديل المظهر ليلي / نهاري" aria-label="تبديل المظهر">
+          <svg class="icon-svg icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-svg icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Section 1: 4 Flagship Rate Cards (2x2 Bento Grid) -->
+    <section class="rates-section" aria-label="أسعار الصرف الرئيسية">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">الأسعار المباشرة الآن</h2>
+          <p class="section-desc">يجمعها الوكيل الذكي تلقائياً كل 15 دقيقة من 6 مصادر حية وموثوقة</p>
+        </div>
+        <div class="live-badge-group">
+          <span class="badge badge-outline" id="sources-summary-badge">6/6 مصادر متصلة</span>
+          <span class="badge badge-subtle mono" id="next-poll-badge">تحديث آلي</span>
+        </div>
+      </div>
+
+      <div class="bento-4">
+        <!-- Card 1: Iran Toman — Street (Free Market) -->
+        <article class="rate-card card-iran" id="card-irt-street">
+          <div class="card-glow"></div>
+          <div class="card-top">
+            <div class="card-identity">
+              <span class="currency-chip chip-amber">IRT • الشارع</span>
+              <h3>التومان الإيراني — السوق الحر</h3>
+              <span class="card-meta" id="irt-street-source">السوق الحر • طهران</span>
+            </div>
+            <span class="delta-badge flat" id="irt-street-delta">—</span>
+          </div>
+
+          <div class="price-row">
+            <div class="price-main mono" id="irt-street-price">
+              <span class="skeleton-line"></span>
+            </div>
+            <div class="price-unit" id="irt-street-unit">تومان / $1</div>
+          </div>
+
+          <div class="price-sub-row">
+            <span class="sub-pill" id="irt-street-alt">—</span>
+            <span class="sub-pill pill-usdt" id="irt-usdt-pill" title="سعر التتر الرقمي يعمل 24/7 حتى في العطل">
+              <span class="dot-cyan"></span>
+              USDT: <strong class="mono" id="irt-usdt-val">—</strong>
+            </span>
+          </div>
+
+          <div class="range-bar-wrap">
+            <div class="range-labels mono">
+              <span>أدنى: <strong id="irt-street-low">—</strong></span>
+              <span>أعلى: <strong id="irt-street-high">—</strong></span>
+            </div>
+            <div class="range-track">
+              <div class="range-fill amber" id="irt-street-range" style="width: 65%"></div>
+            </div>
+          </div>
+
+          <div class="sparkline-wrap">
+            <canvas class="sparkline" id="spark-irt-street" height="44"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 2: Iran Toman — Bourse / Official Exchange Center (ICE) -->
+        <article class="rate-card card-iran-bourse" id="card-irt-bourse">
+          <div class="card-glow"></div>
+          <div class="card-top">
+            <div class="card-identity">
+              <span class="currency-chip chip-gold">ICE • البورصة</span>
+              <h3>التومان الإيراني — البورصة</h3>
+              <span class="card-meta" id="irt-bourse-source">مركز مبادلة العملات والذهب</span>
+            </div>
+            <span class="gap-badge amber" id="irt-gap-badge">فجوة الشارع —</span>
+          </div>
+
+          <div class="price-row">
+            <div class="price-main mono" id="irt-bourse-price">
+              <span class="skeleton-line"></span>
+            </div>
+            <div class="price-unit" id="irt-bourse-unit">تومان / $1</div>
+          </div>
+
+          <div class="price-sub-row">
+            <span class="sub-pill" id="irt-bourse-alt">—</span>
+            <span class="sub-pill" id="irt-bourse-diff">الفرق: —</span>
+          </div>
+
+          <div class="mini-split-grid">
+            <div class="mini-stat">
+              <span class="mini-label">حوالة بيع (البورصة)</span>
+              <strong class="mono" id="irt-transfer-sell">—</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">حوالة شراء (البورصة)</span>
+              <strong class="mono" id="irt-transfer-buy">—</strong>
+            </div>
+          </div>
+
+          <div class="sparkline-wrap">
+            <canvas class="sparkline" id="spark-irt-bourse" height="44"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 3: Iraqi Dinar — Street (Parallel Market) -->
+        <article class="rate-card card-iraq" id="card-iqd-street">
+          <div class="card-glow"></div>
+          <div class="card-top">
+            <div class="card-identity">
+              <span class="currency-chip chip-emerald">IQD • الشارع</span>
+              <h3>الدينار العراقي — السوق الموازي</h3>
+              <span class="card-meta" id="iqd-street-source">بورصة بغداد (الكفاح والحارثية)</span>
+            </div>
+            <span class="delta-badge flat" id="iqd-street-delta">—</span>
+          </div>
+
+          <div class="price-row">
+            <div class="price-main mono" id="iqd-street-price">
+              <span class="skeleton-line"></span>
+            </div>
+            <div class="price-unit" id="iqd-street-unit">دينار / $100</div>
+          </div>
+
+          <div class="price-sub-row">
+            <span class="sub-pill" id="iqd-street-alt">—</span>
+            <span class="sub-pill" id="iqd-street-ref">المرجع السابق: —</span>
+          </div>
+
+          <div class="mini-split-grid">
+            <div class="mini-stat">
+              <span class="mini-label">تقدير بيع الصيرفة ($100)</span>
+              <strong class="mono text-emerald" id="iqd-shop-sell">—</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">تقدير شراء الصيرفة ($100)</span>
+              <strong class="mono" id="iqd-shop-buy">—</strong>
+            </div>
+          </div>
+
+          <div class="sparkline-wrap">
+            <canvas class="sparkline" id="spark-iqd-street" height="44"></canvas>
+          </div>
+        </article>
+
+        <!-- Card 4: Iraqi Dinar — Official (CBI) -->
+        <article class="rate-card card-iraq-official" id="card-iqd-official">
+          <div class="card-glow"></div>
+          <div class="card-top">
+            <div class="card-identity">
+              <span class="currency-chip chip-teal">CBI • الرسمي</span>
+              <h3>الدينار العراقي — الرسمي</h3>
+              <span class="card-meta" id="iqd-official-source">البنك المركزي العراقي (CBI)</span>
+            </div>
+            <span class="gap-badge emerald" id="iqd-gap-badge">فجوة الشارع —</span>
+          </div>
+
+          <div class="price-row">
+            <div class="price-main mono" id="iqd-official-price">
+              <span class="skeleton-line"></span>
+            </div>
+            <div class="price-unit" id="iqd-official-unit">دينار / $100</div>
+          </div>
+
+          <div class="price-sub-row">
+            <span class="sub-pill" id="iqd-official-alt">—</span>
+            <span class="sub-pill" id="iqd-official-diff">الفرق: —</span>
+          </div>
+
+          <div class="official-status-box">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="check-icon">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+            <span>سعر مرجعي رسمي مُستجلب مباشرة من موقع البنك المركزي العراقي</span>
+          </div>
+
+          <div class="sparkline-wrap">
+            <canvas class="sparkline" id="spark-iqd-official" height="44"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2: Smart Bi-Directional Converter + Direct IQD <-> IRT Cross Arbitrage -->
+    <section class="grid-2-asymmetric" aria-label="محول العملات وتحليل التقاطع">
+      <!-- Smart Converter -->
+      <div class="panel converter-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">محوّل العملات الذكي الفوري</h2>
+            <p class="panel-sub">حوّل بدقة بين الدولار، الدينار العراقي، والتومان الإيراني بكافة أسواقها</p>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" id="copy-result-btn" title="نسخ النتيجة">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            نسخ النتيجة
+          </button>
+        </div>
+
+        <div class="converter-body">
+          <div class="conv-box">
+            <label for="conv-amount" class="conv-label">المبلغ</label>
+            <div class="conv-input-row">
+              <input type="text" inputmode="decimal" id="conv-amount" class="conv-input mono" value="100" autocomplete="off" />
+              <select id="conv-from" class="conv-select" aria-label="العملة المصدر">
+                <option value="USD" selected>🇺🇸 دولار أمريكي (USD)</option>
+                <option value="IQD_STREET">🇮🇶 دينار عراقي — الشارع</option>
+                <option value="IQD_OFFICIAL">🏛️ دينار عراقي — الرسمي</option>
+                <option value="IRT_STREET">🇮🇷 تومان إيراني — الشارع</option>
+                <option value="IRT_BOURSE">🏦 تومان إيراني — البورصة</option>
+                <option value="IRT_USDT">💎 تتر رقمي (USDT/IRT)</option>
+              </select>
+            </div>
+            <div class="quick-chips" id="quick-amounts">
+              <button type="button" class="q-chip" data-val="100">$100</button>
+              <button type="button" class="q-chip" data-val="500">$500</button>
+              <button type="button" class="q-chip" data-val="1000">$1,000</button>
+              <button type="button" class="q-chip" data-val="100000" data-cur="IQD_STREET">100 ألف د.ع</button>
+              <button type="button" class="q-chip" data-val="10000000" data-cur="IRT_STREET">10 مليون تومان</button>
+            </div>
+          </div>
+
+          <div class="conv-swap-wrap">
+            <button type="button" class="swap-btn" id="conv-swap" title="تبديل العملتين" aria-label="تبديل العملتين">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 16V4M7 4L3 8M7 4l4 4" />
+                <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="conv-box conv-result-box">
+            <label for="conv-to" class="conv-label">النتيجة المقابلة</label>
+            <div class="conv-input-row">
+              <div id="conv-output" class="conv-output mono">—</div>
+              <select id="conv-to" class="conv-select" aria-label="العملة الهدف">
+                <option value="IRT_STREET" selected>🇮🇷 تومان إيراني — الشارع</option>
+                <option value="IRT_BOURSE">🏦 تومان إيراني — البورصة</option>
+                <option value="IRT_USDT">💎 تتر رقمي (USDT/IRT)</option>
+                <option value="IQD_STREET">🇮🇶 دينار عراقي — الشارع</option>
+                <option value="IQD_OFFICIAL">🏛️ دينار عراقي — الرسمي</option>
+                <option value="USD">🇺🇸 دولار أمريكي (USD)</option>
+              </select>
+            </div>
+            <div class="conv-rate-footnote mono" id="conv-unit-rate">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cross-Rate & Arbitrage Intelligence Panel -->
+      <div class="panel cross-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">تقاطع الدينار ↔ التومان</h2>
+            <p class="panel-sub">مقارنة التحويل المباشر في السوق مقابل التحويل عبر الدولار</p>
+          </div>
+          <span class="badge badge-cyan" id="arb-badge">فرق —</span>
+        </div>
+
+        <div class="cross-cards">
+          <div class="cross-box highlight-cyan">
+            <div class="cross-label">السعر المباشر في السوق (1 دينار عراقي)</div>
+            <div class="cross-value mono" id="cross-direct-1">—</div>
+            <div class="cross-sub">
+              كل <strong>100,000 د.ع</strong> = <span class="mono" id="cross-direct-100k">—</span>
+            </div>
+          </div>
+
+          <div class="cross-box">
+            <div class="cross-label">سعر التقاطع عبر الدولار الحر (1 دينار)</div>
+            <div class="cross-value mono" id="cross-via-usd-1">—</div>
+            <div class="cross-sub">
+              كل <strong>100,000 د.ع</strong> = <span class="mono" id="cross-via-usd-100k">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="spread-visualizer">
+          <div class="spread-row">
+            <div class="spread-head">
+              <span>فجوة السوق الإيراني (الشارع مقابل البورصة)</span>
+              <strong class="mono text-amber" id="spread-iran-text">—</strong>
+            </div>
+            <div class="spread-track">
+              <div class="spread-bar amber" id="spread-iran-bar" style="width: 49%"></div>
+            </div>
+          </div>
+
+          <div class="spread-row">
+            <div class="spread-head">
+              <span>فجوة السوق العراقي (الشارع مقابل الرسمي)</span>
+              <strong class="mono text-emerald" id="spread-iraq-text">—</strong>
+            </div>
+            <div class="spread-track">
+              <div class="spread-bar emerald" id="spread-iraq-bar" style="width: 11%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Historical Chart & Tehran Exchanges -->
+    <section class="grid-chart-layout" aria-label="الرسم البياني التاريخي وصرافات طهران">
+      <div class="panel chart-panel">
+        <div class="panel-head chart-head">
+          <div>
+            <h2 class="panel-title">منحنى حركة الأسعار التاريخي</h2>
+            <p class="panel-sub" id="chart-subtitle">يُحفظ السجل تلقائياً مع كل دورة للوكيل (حتى 7 أيام متواصلة)</p>
+          </div>
+          <div class="chart-tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-series="iran" role="tab">التومان (شارع / بورصة)</button>
+            <button type="button" class="tab-btn" data-series="iraq" role="tab">الدينار (شارع / رسمي)</button>
+            <button type="button" class="tab-btn" data-series="cross" role="tab">دينار ← تومان</button>
+          </div>
+        </div>
+
+        <div class="chart-legend" id="chart-legend"></div>
+
+        <div class="chart-stage">
+          <canvas id="main-chart"></canvas>
+          <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+        </div>
+      </div>
+
+      <!-- Tehran Exchanges Breakdown -->
+      <div class="panel exchanges-panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">صرافات طهران الحية</h2>
+            <p class="panel-sub">مقارنة فورية لأسعار البيع في كبرى صرافات طهران</p>
+          </div>
+        </div>
+        <div class="exchange-list" id="tehran-exchanges-list">
+          <div class="skeleton-block"></div>
+        </div>
+
+        <div class="usdt-spotlight">
+          <div class="usdt-head">
+            <span class="currency-chip chip-cyan">24/7 CRYPTO PROXY</span>
+            <strong class="mono" id="usdt-spot-source">Nobitex</strong>
+          </div>
+          <p class="usdt-desc">
+            يعمل مؤشر <strong>USDT / تومان</strong> بلا توقف ليلاً وفي أيام العطل الرسمية ليعكس نبض السوق الحر الإيراني لحظياً.
+          </p>
+          <div class="usdt-metrics">
+            <div>
+              <span class="mini-label">شراء فوري</span>
+              <strong class="mono" id="usdt-buy">—</strong>
+            </div>
+            <div>
+              <span class="mini-label">بيع فوري</span>
+              <strong class="mono" id="usdt-sell">—</strong>
+            </div>
+            <div>
+              <span class="mini-label">تغير 24س</span>
+              <strong class="mono" id="usdt-change">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Autonomous 24/7 Agent Telemetry & Free Open JSON API -->
+    <section class="panel agent-panel" aria-label="مراقبة الوكيل الذكي ومصادر البيانات">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">مراقبة الوكيل الذكي (24/7 Telemetry)</h2>
+          <p class="panel-sub">استضافة دائمة مجانية على GitHub Pages + وكيل جمع آلي عبر GitHub Actions بدون أي خوادم مدفوعة</p>
+        </div>
+        <div class="agent-stats-pills">
+          <span class="stat-chip">الدورات: <strong class="mono" id="agent-runs">—</strong></span>
+          <span class="stat-chip">الجدول: <strong id="agent-schedule">كل 15 دقيقة</strong></span>
+        </div>
+      </div>
+
+      <div class="sources-grid" id="sources-grid">
+        <div class="skeleton-block"></div>
+      </div>
+
+      <div class="api-bar">
+        <div class="api-info">
+          <span class="badge badge-emerald">JSON API مجاني</span>
+          <code class="mono api-url" id="api-endpoint-url">./data/latest.json</code>
+        </div>
+        <div class="api-actions">
+          <button type="button" class="btn-ghost btn-sm" id="copy-api-btn">نسخ رابط الـ API</button>
+          <a href="./data/latest.json" target="_blank" rel="noopener" class="btn-primary btn-sm">فتح JSON مباشر</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>نبض الصرف (Sarraf Pulse)</strong> — نظام مفتوح ومستضاف مجاناً بشكل دائم • الأسعار استرشادية وتُجمع آلياً من المصادر الحية.
+      </p>
+      <p class="mono footer-ts" id="footer-exact-time">—</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>

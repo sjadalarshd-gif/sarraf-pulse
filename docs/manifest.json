@@ -1,0 +1,11 @@
+{
+  "name": "نبض الصرف — Sarraf Pulse",
+  "short_name": "نبض الصرف",
+  "description": "مرصد حي 24/7 لأسعار صرف التومان الإيراني (الشارع والبورصة) والدينار العراقي (السوق الموازي والرسمي)",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "dir": "rtl",
+  "lang": "ar"
+}
