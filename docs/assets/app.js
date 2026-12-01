@@ -346,10 +346,13 @@
     const canvas = $(canvasId);
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth || 260;
-    const h = canvas.clientHeight || 44;
+    const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 0;
+    const w = Math.max(120, parentW || canvas.clientWidth || 260);
+    const h = canvas.parentElement?.clientHeight || 44;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
     const ctx = canvas.getContext("2d");
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, w, h);
@@ -464,10 +467,14 @@
       .join("");
 
     const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth || 640;
-    const h = canvas.clientHeight || 280;
+    const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 0;
+    const parentH = canvas.parentElement ? canvas.parentElement.clientHeight : 0;
+    const w = Math.max(220, parentW || canvas.clientWidth || 320);
+    const h = Math.max(180, parentH || canvas.clientHeight || 230);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
     const ctx = canvas.getContext("2d");
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, w, h);
@@ -476,7 +483,8 @@
     const gridColor = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.1)";
     const labelColor = isLight ? "#64748b" : "#8494ad";
 
-    const pad = { top: 18, right: 16, bottom: 32, left: 68 };
+    const compact = w < 440;
+    const pad = { top: 16, right: compact ? 10 : 16, bottom: 28, left: compact ? 54 : 68 };
     const cw = w - pad.left - pad.right;
     const ch = h - pad.top - pad.bottom;
 
@@ -593,10 +601,10 @@
     const canvas = $("main-chart");
     const tip = $("chart-tooltip");
 
-    canvas.addEventListener("mousemove", (e) => {
+    const handlePointer = (clientX) => {
       if (!chartGeometry) return;
       const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
+      const x = clientX - rect.left;
       const { pad, cw, cfg } = chartGeometry;
       const ratio = Math.min(1, Math.max(0, (x - pad.left) / cw));
       const idx = Math.round(ratio * (cfg.points.length - 1));
@@ -622,9 +630,22 @@
 
       tip.innerHTML = `<div style="color:#94a3b8;font-size:0.72rem;margin-bottom:4px;">${dt}</div>${rows}`;
       tip.hidden = false;
-      const leftPos = Math.min(rect.width - 210, Math.max(10, x + 14));
+      const tipW = Math.min(210, rect.width - 20);
+      const leftPos = Math.min(rect.width - tipW - 8, Math.max(8, x + 12));
       tip.style.left = `${leftPos}px`;
-      tip.style.top = `14px`;
+      tip.style.top = `12px`;
+    };
+
+    canvas.addEventListener("mousemove", (e) => handlePointer(e.clientX));
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches[0]) handlePointer(e.touches[0].clientX);
+    }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) handlePointer(e.touches[0].clientX);
+    }, { passive: true });
+    canvas.addEventListener("touchend", () => {
+      tip.hidden = true;
+      renderMainChart(-1);
     });
 
     canvas.addEventListener("mouseleave", () => {

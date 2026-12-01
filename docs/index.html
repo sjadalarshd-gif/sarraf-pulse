@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/styles.css" />
+  <link rel="stylesheet" href="./assets/styles.css?v=2" />
 </head>
 <body>
   <!-- Ambient Background Mesh -->
@@ -319,7 +319,7 @@
           <div class="conv-box">
             <label for="conv-amount" class="conv-label">المبلغ</label>
             <div class="conv-input-row">
-              <input type="text" inputmode="decimal" id="conv-amount" class="conv-input mono" value="100" autocomplete="off" />
+              <input type="text" inputmode="decimal" id="conv-amount" class="conv-input mono" value="100" size="1" autocomplete="off" />
               <select id="conv-from" class="conv-select" aria-label="العملة المصدر">
                 <option value="USD" selected>🇺🇸 دولار أمريكي (USD)</option>
                 <option value="IQD_STREET">🇮🇶 دينار عراقي — الشارع</option>
@@ -520,6 +520,6 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/app.js" defer></script>
+  <script src="./assets/app.js?v=2" defer></script>
 </body>
 </html>
