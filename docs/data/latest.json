@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-04T08:46:28Z",
-  "updated_epoch": 1796373988,
+  "updated_at_utc": "2026-12-04T17:44:04Z",
+  "updated_epoch": 1796406244,
   "agent": {
     "name": "Sarraf Pulse Autonomous Collector",
     "schedule": "كل 15 دقيقة • 24/7",
-    "run_count": 8,
+    "run_count": 9,
     "healthy_sources": 6,
     "total_sources": 7,
     "status": "operational",
@@ -15,7 +15,7 @@
         "name": "TGJU (شبكة طلا وأرز)",
         "url": "https://www.tgju.org",
         "ok": true,
-        "latency_ms": 1082,
+        "latency_ms": 1009,
         "error": null
       },
       {
@@ -23,7 +23,7 @@
         "name": "Nobitex (USDT/IRT 24/7)",
         "url": "https://nobitex.ir",
         "ok": true,
-        "latency_ms": 845,
+        "latency_ms": 815,
         "error": null
       },
       {
@@ -31,7 +31,7 @@
         "name": "Wallex (USDT/TMN)",
         "url": "https://wallex.ir",
         "ok": true,
-        "latency_ms": 2617,
+        "latency_ms": 2361,
         "error": null
       },
       {
@@ -39,7 +39,7 @@
         "name": "شفق نيوز (الكفاح وأربيل)",
         "url": "https://shafaq.com/ar",
         "ok": false,
-        "latency_ms": 1315,
+        "latency_ms": 1282,
         "error": "Could not extract Al-Kifah rate from latest articles"
       },
       {
@@ -47,7 +47,7 @@
         "name": "Binance P2P (USDT/IQD 24/7)",
         "url": "https://p2p.binance.com",
         "ok": true,
-        "latency_ms": 744,
+        "latency_ms": 490,
         "error": null
       },
       {
@@ -55,7 +55,7 @@
         "name": "البنك المركزي العراقي (CBI)",
         "url": "https://cbi.iq",
         "ok": true,
-        "latency_ms": 926,
+        "latency_ms": 846,
         "error": null
       },
       {
@@ -63,7 +63,7 @@
         "name": "Open Exchange Rates (مرجعي)",
         "url": "https://open.er-api.com",
         "ok": true,
-        "latency_ms": 320,
+        "latency_ms": 266,
         "error": null
       }
     ]
@@ -92,13 +92,13 @@
       "live": true
     },
     "usdt_24_7": {
-      "toman": 306497.0,
-      "sell_toman": 306497.0,
-      "buy_toman": 306495.0,
-      "high_toman": 308500.0,
-      "low_toman": 300270.0,
-      "change_pct": 0.02,
-      "signed_change_pct": -0.02,
+      "toman": 303899.0,
+      "sell_toman": 303899.0,
+      "buy_toman": 303656.0,
+      "high_toman": 307685.0,
+      "low_toman": 303501.0,
+      "change_pct": 0.75,
+      "signed_change_pct": -0.75,
       "direction": "down",
       "source": "Nobitex USDT/IRT"
     },
@@ -129,34 +129,34 @@
   },
   "iraq": {
     "street": {
-      "per_100_usd": 171372,
-      "per_1_usd": 1713.72,
-      "shop_sell_per_100": 171870,
-      "shop_buy_per_100": 170875,
-      "ref_per_100": 167000,
+      "per_100_usd": 170633,
+      "per_1_usd": 1706.33,
+      "shop_sell_per_100": 171101,
+      "shop_buy_per_100": 170165,
+      "ref_per_100": 171372,
       "change_pct": 0.0,
       "signed_change_pct": 0.0,
       "direction": "flat",
       "source": "Binance P2P USDT/IQD (سوق 24/7)",
-      "source_time": "2026-12-04T08:46:28Z",
+      "source_time": "2026-12-04T17:44:04Z",
       "live": true
     },
     "official": {
       "per_1_usd": 1510.0,
       "per_100_usd": 151000,
       "source": "البنك المركزي العراقي (CBI.iq)",
-      "source_time": "2026-12-04T08:46:28Z",
+      "source_time": "2026-12-04T17:44:04Z",
       "live": true
     },
-    "gap_per_100": 20372,
-    "gap_pct": 13.49
+    "gap_per_100": 19633,
+    "gap_pct": 13.0
   },
   "cross": {
-    "iqd_to_toman_via_usd": 171.59,
+    "iqd_to_toman_via_usd": 172.33,
     "direct_market_iqd_to_toman": 194.1,
-    "per_100k_iqd_via_usd_toman": 17159000,
+    "per_100k_iqd_via_usd_toman": 17233000,
     "per_100k_iqd_direct_toman": 19410000,
-    "arbitrage_pct": 13.12
+    "arbitrage_pct": 12.63
   },
   "indicators": {
     "gold_oz_usd": {
