@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-05T23:15:24Z",
-  "updated_epoch": 1796512524,
+  "updated_at_utc": "2026-12-06T04:10:29Z",
+  "updated_epoch": 1796530229,
   "agent": {
     "name": "Sarraf Pulse Autonomous Collector",
     "schedule": "كل 15 دقيقة • 24/7",
-    "run_count": 13,
+    "run_count": 14,
     "healthy_sources": 7,
     "total_sources": 7,
     "status": "operational",
@@ -15,7 +15,7 @@
         "name": "TGJU (شبكة طلا وأرز)",
         "url": "https://www.tgju.org",
         "ok": true,
-        "latency_ms": 1392,
+        "latency_ms": 1268,
         "error": null
       },
       {
@@ -23,7 +23,7 @@
         "name": "Nobitex (USDT/IRT 24/7)",
         "url": "https://nobitex.ir",
         "ok": true,
-        "latency_ms": 1240,
+        "latency_ms": 1025,
         "error": null
       },
       {
@@ -31,7 +31,7 @@
         "name": "Wallex (USDT/TMN)",
         "url": "https://wallex.ir",
         "ok": true,
-        "latency_ms": 2984,
+        "latency_ms": 2897,
         "error": null
       },
       {
@@ -39,7 +39,7 @@
         "name": "شفق نيوز (الكفاح وأربيل)",
         "url": "https://shafaq.com/ar",
         "ok": true,
-        "latency_ms": 1949,
+        "latency_ms": 1890,
         "error": null
       },
       {
@@ -47,7 +47,7 @@
         "name": "Binance P2P (USDT/IQD 24/7)",
         "url": "https://p2p.binance.com",
         "ok": true,
-        "latency_ms": 632,
+        "latency_ms": 443,
         "error": null
       },
       {
@@ -55,7 +55,7 @@
         "name": "البنك المركزي العراقي (CBI)",
         "url": "https://cbi.iq",
         "ok": true,
-        "latency_ms": 1131,
+        "latency_ms": 1155,
         "error": null
       },
       {
@@ -63,7 +63,7 @@
         "name": "Open Exchange Rates (مرجعي)",
         "url": "https://open.er-api.com",
         "ok": true,
-        "latency_ms": 474,
+        "latency_ms": 465,
         "error": null
       }
     ]
@@ -93,7 +93,7 @@
     },
     "usdt_24_7": {
       "toman": 299900.0,
-      "sell_toman": 299822.0,
+      "sell_toman": 299821.0,
       "buy_toman": 299800.0,
       "high_toman": 305000.0,
       "low_toman": 299201.0,
@@ -139,14 +139,14 @@
       "signed_change_pct": 0.06,
       "direction": "up",
       "source": "بورصة بغداد (الكفاح والحارثية — شفق نيوز)",
-      "source_time": "2026-12-05T23:15:24Z",
+      "source_time": "2026-12-06T04:10:29Z",
       "live": true
     },
     "official": {
       "per_1_usd": 1510.0,
       "per_100_usd": 151000,
       "source": "البنك المركزي العراقي (CBI.iq)",
-      "source_time": "2026-12-05T23:15:24Z",
+      "source_time": "2026-12-06T04:10:29Z",
       "live": true
     },
     "gap_per_100": 16200,
