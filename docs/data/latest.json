@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-18T15:47:48Z",
-  "updated_epoch": 1797608868,
+  "updated_at_utc": "2026-12-18T23:49:18Z",
+  "updated_epoch": 1797637758,
   "agent": {
     "name": "Sarraf Pulse Autonomous Collector",
     "schedule": "كل 15 دقيقة • 24/7",
-    "run_count": 42,
-    "healthy_sources": 6,
+    "run_count": 43,
+    "healthy_sources": 7,
     "total_sources": 7,
     "status": "operational",
     "sources": [
@@ -15,7 +15,7 @@
         "name": "TGJU (شبكة طلا وأرز)",
         "url": "https://www.tgju.org",
         "ok": true,
-        "latency_ms": 1282,
+        "latency_ms": 3672,
         "error": null
       },
       {
@@ -23,7 +23,7 @@
         "name": "Nobitex (USDT/IRT 24/7)",
         "url": "https://nobitex.ir",
         "ok": true,
-        "latency_ms": 1142,
+        "latency_ms": 1369,
         "error": null
       },
       {
@@ -31,23 +31,23 @@
         "name": "Wallex (USDT/TMN)",
         "url": "https://wallex.ir",
         "ok": true,
-        "latency_ms": 2876,
+        "latency_ms": 3184,
         "error": null
       },
       {
         "id": "shafaq",
         "name": "شفق نيوز (الكفاح وأربيل)",
         "url": "https://shafaq.com/ar",
-        "ok": false,
-        "latency_ms": 1625,
-        "error": "Could not extract Al-Kifah rate from latest articles"
+        "ok": true,
+        "latency_ms": 1873,
+        "error": null
       },
       {
         "id": "binance_p2p_iqd",
         "name": "Binance P2P (USDT/IQD 24/7)",
         "url": "https://p2p.binance.com",
         "ok": true,
-        "latency_ms": 723,
+        "latency_ms": 480,
         "error": null
       },
       {
@@ -55,7 +55,7 @@
         "name": "البنك المركزي العراقي (CBI)",
         "url": "https://cbi.iq",
         "ok": true,
-        "latency_ms": 1060,
+        "latency_ms": 1158,
         "error": null
       },
       {
@@ -63,7 +63,7 @@
         "name": "Open Exchange Rates (مرجعي)",
         "url": "https://open.er-api.com",
         "ok": true,
-        "latency_ms": 389,
+        "latency_ms": 485,
         "error": null
       }
     ]
@@ -92,13 +92,13 @@
       "live": true
     },
     "usdt_24_7": {
-      "toman": 293789.0,
-      "sell_toman": 293789.0,
-      "buy_toman": 293501.0,
-      "high_toman": 294695.0,
-      "low_toman": 293400.0,
-      "change_pct": 0.07,
-      "signed_change_pct": -0.07,
+      "toman": 291400.0,
+      "sell_toman": 291996.0,
+      "buy_toman": 291400.0,
+      "high_toman": 294550.0,
+      "low_toman": 291300.0,
+      "change_pct": 0.8,
+      "signed_change_pct": -0.8,
       "direction": "down",
       "source": "Nobitex USDT/IRT"
     },
@@ -129,34 +129,35 @@
   },
   "iraq": {
     "street": {
-      "per_100_usd": 169700,
-      "per_1_usd": 1697.0,
-      "shop_sell_per_100": 169780,
-      "shop_buy_per_100": 169620,
-      "ref_per_100": 169338,
+      "per_100_usd": 167900,
+      "per_1_usd": 1679.0,
+      "shop_sell_per_100": 168050,
+      "shop_buy_per_100": 167500,
+      "erbil_per_100": 168050,
+      "ref_per_100": 167900,
       "change_pct": 0.0,
       "signed_change_pct": 0.0,
       "direction": "flat",
-      "source": "Binance P2P USDT/IQD (سوق 24/7)",
-      "source_time": "2026-12-18T15:47:48Z",
+      "source": "بورصة بغداد (الكفاح والحارثية — شفق نيوز)",
+      "source_time": "2026-12-18T23:49:18Z",
       "live": true
     },
     "official": {
       "per_1_usd": 1510.0,
       "per_100_usd": 151000,
       "source": "البنك المركزي العراقي (CBI.iq)",
-      "source_time": "2026-12-18T15:47:48Z",
+      "source_time": "2026-12-18T23:49:18Z",
       "live": true
     },
-    "gap_per_100": 18700,
-    "gap_pct": 12.38
+    "gap_per_100": 16900,
+    "gap_pct": 11.19
   },
   "cross": {
-    "iqd_to_toman_via_usd": 168.83,
+    "iqd_to_toman_via_usd": 170.64,
     "direct_market_iqd_to_toman": 185.4,
-    "per_100k_iqd_via_usd_toman": 16883000,
+    "per_100k_iqd_via_usd_toman": 17064000,
     "per_100k_iqd_direct_toman": 18540000,
-    "arbitrage_pct": 9.81
+    "arbitrage_pct": 8.65
   },
   "indicators": {
     "gold_oz_usd": {
